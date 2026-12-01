@@ -47,6 +47,23 @@ def check_line(line):
     return line
 
 
+def verify_output(path, expected):
+    """Read back entry.txt and verify it is byte-identical to expected.
+
+    Returns the bytes read. Exits non-zero when the file is missing,
+    differs by even one byte, or does not decode to the expected line.
+    """
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != expected:
+        raise SystemExit(
+            "verify_output failed: %s does not match expected bytes" % path
+        )
+    if check_line(written.decode("utf-8").rstrip("\n")) != LINE:
+        raise SystemExit("verify_output failed: %s content differs" % path)
+    return written
+
+
 def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
@@ -60,14 +77,9 @@ def main():
         handle.write(data)
     os.chmod(path, 0o644)
 
-    # Read-back check: the file must hold exactly the checked line
+    # Read-back self-check: the file must hold exactly the checked line
     # plus one trailing newline, and nothing else.
-    with open(path, "rb") as handle:
-        written = handle.read()
-    if written != data:
-        raise SystemExit("read-back check failed: entry.txt does not match")
-    if check_line(written.decode("utf-8").rstrip("\n")) != line:
-        raise SystemExit("read-back check failed: entry.txt content differs")
+    verify_output(path, data)
 
     return 0
 

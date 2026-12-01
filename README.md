@@ -21,9 +21,9 @@ anywhere, fast, for less than a cent), for someone outside crypto,
 in plain words with no coin, price, or promised return.
 
 The program checks the line before writing it (single line, 1 to 200
-characters, not only whitespace, valid UTF-8) and reads the file back
-afterwards to confirm it holds exactly that line plus one trailing
-newline. It makes no network calls, uses no randomness, and produces
+characters, not only whitespace, valid UTF-8) and a `verify_output`
+read-back self-check confirms afterwards that the file holds exactly
+that line plus one trailing newline, exiting non-zero on any mismatch. It makes no network calls, uses no randomness, and produces
 byte-identical output on every run.
 
 ## Run it
